@@ -51,10 +51,19 @@ Keep the `certificates` repo **public**, because visitors' browsers read from it
 |---|---|
 | `index.html` | Home: short intro, core tech, 3 featured projects, 3 latest certificates |
 | `about.html` | About text (paragraphs in `about`), all skills, research, education |
-| `projects.html` | Every project, with filters by type |
+| `projects.html` | Every project, with search and filters by type or tech |
 | `project.html?id=...` | One page per project (overview, what I built, role, tech, links) |
-| `certificates.html` | All certificates, live from GitHub, with filters and a viewer |
+| `certificates.html` | All certificates, live from GitHub, with search, filters and a viewer |
 | `contact.html` | Email, GitHub, location, resume download |
+
+## Interactive parts (v12)
+- **Home terminal:** after the intro types out, visitors can type commands: `help`, `about`, `projects`, `open hakbang`, `skills`, `certs`, `contact`, `email` (copies your address), `resume`, `github`, `clear`. Up/Down recalls earlier commands and Tab completes. The buttons under the terminal run the common ones for phone visitors. Try `sudo hire-me`.
+- **Site search:** the Search button in the header, or Ctrl K (Cmd K on Mac) or `/`, opens a search box for pages, projects, skills, certificates, and quick actions like copying your email.
+- **Clickable skills:** a skill tag that matches a project's tech links to the projects that use it (`projects.html?tech=SwiftUI`). On the About page the small number shows how many projects use it. Matching uses the `tags` on each project in `data/resume.js`.
+- **Search boxes** on the Projects and Certificates pages.
+- **Certificate viewer:** Previous/Next buttons and the Left/Right arrow keys.
+- Scroll progress line under the header, a back-to-top button, a "Copy" button for your email, and a glow that follows the mouse on cards.
+- Visitors who turn on "reduce motion" in their system settings get no typing, rain, tilt or name animation.
 
 ## Folder layout
 ```
