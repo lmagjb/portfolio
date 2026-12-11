@@ -65,11 +65,17 @@ Keep the `certificates` repo **public**, because visitors' browsers read from it
 - Scroll progress line under the header, a back-to-top button, a "Copy" button for your email, and a glow that follows the mouse on cards.
 - Visitors who turn on "reduce motion" in their system settings get no typing, rain, tilt or name animation.
 
+## Motion (v13)
+All effects live in `assets/fx.js` and the "Motion" block at the end of `assets/style.css`:
+a short boot screen on the first home visit (click or press any key to skip), a cursor ring, magnetic buttons, click ripples and sparks, page-to-page transitions, a tilting hero terminal, a rotating "I build ..." line (change it with a `roles: [...]` list in `data/resume.js`), a scrolling tech strip, word-by-word headings and staggered cards.
+Everything uses one animation loop that stops in hidden tabs, and the background rain reacts to the mouse. Visitors with "reduce motion" turned on get a still version. To turn all motion off, delete the `fx.js` script line from each page.
+
 ## Folder layout
 ```
 *.html                         the six pages
 assets/style.css               look and feel
 assets/site.js                 header, footer and the content of every page
+assets/fx.js                   animations and pointer effects
 assets/certificates-live.js    reads certificates from GitHub
 assets/vendor/                 pdf.js (draws PDF previews in the browser)
 data/resume.js                 ALL your text: profile, skills, projects, research, education

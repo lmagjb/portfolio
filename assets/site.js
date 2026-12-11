@@ -781,32 +781,48 @@
   function observeReveal() {
     document.querySelectorAll(".reveal:not(.visible)").forEach((el) => io.observe(el));
   }
+  window.__observeReveal = observeReveal;
 
-  /* ---------- Matrix rain background ---------- */
+  /* ---------- Matrix rain background (reacts to the mouse; pauses in hidden tabs) ---------- */
   function matrix() {
     const canvas = $("#matrix");
     if (!canvas || reduceMotion) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false });
     const chars = "01アイウエオカキクケコ<>/{}[]$#";
     const size = 16;
-    let drops;
+    let drops, speed, cols;
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      drops = Array(Math.floor(canvas.width / size)).fill(0).map(() => Math.random() * -50);
+      cols = Math.floor(canvas.width / size);
+      drops = Array.from({ length: cols }, () => Math.random() * -50);
+      speed = Array.from({ length: cols }, () => 0.6 + Math.random() * 0.6);
+      ctx.fillStyle = "#0b0f14";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     };
     resize();
     window.addEventListener("resize", resize);
-    setInterval(() => {
-      ctx.fillStyle = "rgba(11, 15, 20, 0.1)";
+    ctx.font = `${size}px monospace`;
+    let last = 0;
+    const frame = (t) => {
+      requestAnimationFrame(frame);
+      if (t - last < 45) return;            // about 22 frames a second is plenty for rain
+      last = t;
+      const m = window.FX && window.FX.mouse;
+      const mx = m && m.active ? m.x : -9999, my = m && m.active ? m.y : -9999;
+      ctx.fillStyle = "rgba(11, 15, 20, 0.12)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#39d98a";
       ctx.font = `${size}px monospace`;
-      drops.forEach((y, i) => {
-        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * size, y * size);
-        drops[i] = y * size > canvas.height && Math.random() > 0.975 ? 0 : y + 1;
-      });
-    }, 60);
+      for (let i = 0; i < cols; i++) {
+        const x = i * size, y = drops[i] * size;
+        const dx = x - mx, dy = y - my;
+        const near = dx * dx + dy * dy < 140 * 140;
+        ctx.fillStyle = near ? "#4cc9f0" : "#39d98a";
+        ctx.fillText(chars[(Math.random() * chars.length) | 0], x, y);
+        drops[i] = y > canvas.height && Math.random() > 0.975 ? 0 : drops[i] + speed[i] * (near ? 2.2 : 1);
+      }
+    };
+    requestAnimationFrame(frame);
   }
 
   (pages[page] || (() => {}))();
