@@ -326,14 +326,6 @@
       current = -1;
       show(pinned);
     });
-    // Hovering previews a layer on desktop; leaving goes back to the one you clicked
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      box.addEventListener("pointerover", (e) => {
-        const b = e.target.closest(".layer");
-        if (b) show(Number(b.dataset.i));
-      });
-      $("#stack").addEventListener("pointerleave", () => show(pinned));
-    }
     // Up and Down arrows move between layers
     box.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;

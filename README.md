@@ -72,7 +72,7 @@ The only page-load animation is the diagram settling into place. The background 
 
 ## Logo and layer diagram (v19)
 - Logo: three stacked layers with the top one in blue, the same idea as the home page diagram. It's drawn in the header by `assets/site.js` and used as the browser tab icon from `assets/logo.svg`. The layers spread apart when you point at it.
-- Home page diagram: pointing at a layer previews its projects, clicking keeps it selected, and Up/Down arrows move between layers. Projects show as a plain list with the tools from that layer each one uses.
+- Home page diagram: clicking a layer shows its projects, and Up/Down arrows move between layers. Projects show as a plain list with the tools from that layer each one uses.
 
 ## Live background (v20)
 Three soft color fields (blue, sky and a little yellow) drift slowly behind the page, and one blue glow follows the mouse on desktop. It's pure CSS ("Live background" in `assets/style.css`); `assets/bg.js` only moves the mouse glow. Only `transform` is animated, so the page never redraws. With "reduce motion" on, the fields move at half speed.
