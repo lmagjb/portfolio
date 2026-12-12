@@ -72,13 +72,11 @@ The only page-load animation is the diagram settling into place. The background 
 
 ## Logo and layer diagram (v19)
 - Logo: three stacked layers with the top one in blue, the same idea as the home page diagram. It's drawn in the header by `assets/site.js` and used as the browser tab icon from `assets/logo.svg`. The layers spread apart when you point at it.
-- Home page diagram: pointing at a layer previews its projects, clicking keeps it selected, and Up/Down arrows move between layers. Projects show as small cards with the tools from that layer they use.
+- Home page diagram: pointing at a layer previews its projects, clicking keeps it selected, and Up/Down arrows move between layers. Projects show as a plain list with the tools from that layer each one uses.
 
-## Live background (v18)
-`assets/bg.js` draws moving contour lines, like a topographic map, over soft blue and yellow color. It runs on the graphics card (WebGL). Moving the mouse raises a hill in the map, and the lines bend and glow around the pointer.
-It draws at reduced resolution (about 0.9 megapixels at most), runs at about 30 frames a second, and stops when the tab is hidden. With "reduce motion" on (on Windows: Settings > Accessibility > Visual effects > Animation effects off), it moves at a third of the speed.
-If a browser has no WebGL, the CSS color fields ("Live background" in `assets/style.css`) show instead.
-To tune it, edit the numbers in the shader in `bg.js`: `h * 16.0` sets how many lines there are, and `mix(0.13, 0.30, major)` sets how strong they are.
+## Live background (v20)
+Three soft color fields (blue, sky and a little yellow) drift slowly behind the page, and one blue glow follows the mouse on desktop. It's pure CSS ("Live background" in `assets/style.css`); `assets/bg.js` only moves the mouse glow. Only `transform` is animated, so the page never redraws. With "reduce motion" on, the fields move at half speed.
+To change colors or speed, edit `.b1`, `.b2`, `.b3` and the `drift` keyframes.
 
 ## Folder layout
 ```
