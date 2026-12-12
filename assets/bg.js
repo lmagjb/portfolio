@@ -6,7 +6,9 @@
 */
 (function () {
   const canvas = document.getElementById("live-bg");
-  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!canvas) return;
+  // With the system's "reduce motion" / Windows "animation effects off" setting, run slower instead of stopping
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ctx = canvas.getContext("2d");
   const GAP = 28;                       // must match the dot grid in style.css
   const COLOR = "39, 66, 232";          // cobalt
@@ -21,7 +23,7 @@
     p.x = rand(Math.ceil(w / GAP) + 1) * GAP;
     p.y = rand(Math.ceil(h / GAP) + 1) * GAP;
     [p.dx, p.dy] = DIRS[rand(4)];
-    p.speed = 40 + Math.random() * 50;  // pixels per second
+    p.speed = (40 + Math.random() * 50) * (calm ? 0.5 : 1);  // pixels per second
     p.trail = [[p.x, p.y]];
     p.toNext = GAP;
     p.life = 4 + Math.random() * 6;     // seconds before it fades and respawns
@@ -63,12 +65,12 @@
     for (const p of packets) {
       const fade = Math.min(1, p.age / 0.6, (p.life - p.age) / 0.8);
       const pts = p.trail.concat([[p.x, p.y]]);
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 2;
       for (let i = 1; i < pts.length; i++) {
-        ctx.strokeStyle = `rgba(${COLOR}, ${(0.35 * i / pts.length) * fade})`;
+        ctx.strokeStyle = `rgba(${COLOR}, ${(0.5 * i / pts.length) * fade})`;
         ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
       }
-      ctx.fillStyle = `rgba(${COLOR}, ${0.7 * fade})`;
+      ctx.fillStyle = `rgba(${COLOR}, ${0.85 * fade})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill();
     }
     // Light up grid dots around the mouse
