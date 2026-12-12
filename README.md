@@ -70,11 +70,15 @@ Light "paper and ink" design with one blue accent. Headings use Bricolage Grotes
 The home page opens with a layered diagram of what you build (mobile, web, APIs, databases). Edit its layers in `stack` in `data/resume.js`; the projects for each layer come from the project `tags`.
 The only page-load animation is the diagram settling into place. The background rain, cursor effects and boot screen from v13 were removed to make the site fast again.
 
+## Live background (v15)
+`assets/bg.js` draws small blue signals that travel along the dot grid and turn at the crossings, and grid dots light up near the mouse. It runs at about 30 frames a second, stops when the tab is hidden, and is off for visitors who turn on "reduce motion". To remove it, delete the `bg.js` script line and the `live-bg` canvas line from each page.
+
 ## Folder layout
 ```
 *.html                         the six pages
 assets/style.css               look and feel
 assets/site.js                 header, footer and the content of every page
+assets/bg.js                   the moving background
 assets/certificates-live.js    reads certificates from GitHub
 assets/vendor/                 pdf.js (draws PDF previews in the browser)
 data/resume.js                 ALL your text: profile, skills, projects, research, education
