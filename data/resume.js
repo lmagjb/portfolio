@@ -16,6 +16,15 @@ window.RESUME = {
 
   // The short list of tools shown on the home page (full list is on the About page)
   coreTech: ["Next.js", "React", "TypeScript", "Node.js", "MySQL", "SwiftUI", "Jetpack Compose", "React Native", "Firebase", "Laravel"],
+  // The layered diagram at the top of the home page, top layer first.
+  // "tech" items are matched against each project's tags to list the projects that use that layer.
+  stack: [
+    { layer: "Mobile apps", tech: ["SwiftUI", "Jetpack Compose", "React Native", "Expo"] },
+    { layer: "Web apps", tech: ["Next.js", "React", "TypeScript", "JavaScript"] },
+    { layer: "APIs and servers", tech: ["Node.js", "Express", "NextAuth", "Firebase Auth"] },
+    { layer: "Databases", tech: ["MySQL", "Firebase", "Firestore", "MongoDB"] }
+  ],
+
   email: "lmagjb123@gmail.com",
   phone: "",                                // left off the public site on purpose; add it if you want it shown
   photo: "assets/photo.jpg",                // save your photo here; it's hidden until the file exists

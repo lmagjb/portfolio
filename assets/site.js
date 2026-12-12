@@ -125,12 +125,11 @@
 
   /* ---------- Project cards ---------- */
   const projectCard = (p) => `
-    <a class="card project-card reveal${p.featured ? " featured" : ""}" href="${projectUrl(p)}">
-      <div class="card-top"><span class="type">${esc(p.type || "")}</span>${p.year ? `<span class="muted card-year">${esc(p.year)}</span>` : ""}</div>
-      <h3>${esc(p.name)}</h3>
-      <p>${esc(p.summary || p.description)}</p>
-      ${tags(p.tags, 4)}
-      <span class="card-more">View project →</span>
+    <a class="work-row project-card${p.featured ? " featured" : ""}" href="${projectUrl(p)}">
+      <span class="wr-name">${esc(p.name)}</span>
+      <span class="wr-sum">${esc(p.summary || p.description)}</span>
+      <span class="wr-meta"><span class="wr-type">${esc(p.type || "")}</span>${p.year ? `<span class="wr-year">${esc(p.year)}</span>` : ""}</span>
+      <span class="wr-tech">${esc((p.tags || []).slice(0, 5).join(", "))}</span>
     </a>`;
 
   /* ---------- Certificates ---------- */
@@ -161,7 +160,7 @@
         <div class="cert-thumb"><span class="pdf loading">Loading…</span><span class="cert-cat">${esc(c.category || "")}</span></div>
         <div class="cert-info">
           <h3>${esc(c.title)}</h3>
-          <div class="meta">${esc([c.issuer, fmtDate(c.date)].filter(Boolean).join(" · "))}</div>
+          <div class="meta">${c.issuer ? `<span>${esc(c.issuer)}</span>` : ""}${c.date ? `<span>${esc(fmtDate(c.date))}</span>` : ""}</div>
           ${tags(c.skills, 3)}
         </div>
       </button>`).join("");
@@ -179,14 +178,14 @@
     modalIndex = modalList.indexOf(c);
     const nav = modalList.length > 1 ? `
       <div class="modal-nav">
-        <button class="btn ghost" type="button" data-step="-1">← Previous</button>
+        <button class="btn ghost" type="button" data-step="-1">Previous</button>
         <span class="muted mono">${modalIndex + 1} / ${modalList.length}</span>
-        <button class="btn ghost" type="button" data-step="1">Next →</button>
+        <button class="btn ghost" type="button" data-step="1">Next</button>
       </div>` : "";
     $("#modal-content").innerHTML = `${nav}
       <div class="modal-media"><span class="pdf">Loading…</span></div>
       <h3>${esc(c.title)}</h3>
-      <div class="muted">${esc([c.issuer, fmtDate(c.date), c.credentialId ? `ID ${c.credentialId}` : ""].filter(Boolean).join(" · "))}</div>
+      <div class="meta">${[c.issuer, fmtDate(c.date), c.credentialId ? `ID ${c.credentialId}` : ""].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("")}</div>
       ${tags(c.skills)}
       <p class="btn-row">
         <a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">Open file</a>
@@ -234,7 +233,7 @@
   const pages = {};
 
   pages.home = function () {
-    decodeText($("#hero-name"), R.name || "");
+    $("#hero-name").textContent = R.name || "";
     $("#hero-title").textContent = R.title || "";
     $("#hero-pitch").textContent = R.pitch || "";
     $("#hero-actions").innerHTML = `
@@ -248,33 +247,67 @@
       avatar.src = R.photo;
     }
 
-    // Stats
-    const renderStats = (counts) => {
-      if (!$("#stats")) return;
-      $("#stats").innerHTML = (R.stats || []).map((s) => {
-        const v = String(s.value).replace(/\{(\w+)\}/g, (m, k) => counts[k] ?? "…");
-        return `<div class="stat"><div class="stat-value">${esc(v)}</div><div class="stat-label">${esc(s.label)}</div></div>`;
-      }).join("");
-    };
-    renderStats({ projects: PROJECTS.length });
+    drawStack();
 
-    // Core tech: the short list from resume.js
-    $("#core-tech").innerHTML = techLinks(R.coreTech || []);
-
-    // Featured projects only
     $("#featured-projects").innerHTML = PROJECTS.filter((p) => p.featured).slice(0, 3).map(projectCard).join("");
 
-    // Latest certificates
+    if (R.email) {
+      $("#cta-mail").innerHTML = `<a class="mail-big" href="mailto:${esc(R.email)}">${esc(R.email)}</a>
+        <button class="copy" type="button" data-copy="${esc(R.email)}">Copy address</button>`;
+      $("#cta-mail").addEventListener("click", (e) => {
+        const b = e.target.closest(".copy");
+        if (b) copyText(b.dataset.copy, "Email address copied");
+      });
+    }
+
     certsLoaded.then((list) => {
       CERTS = list;
-      const issuers = new Set(list.map((c) => String(c.issuer || "").replace(/\s*\(.*\)$/, "")).filter(Boolean));
-      renderStats({ projects: PROJECTS.length, certs: list.length, issuers: issuers.size });
-      $("#cert-link").textContent = list.length ? `See all ${list.length} →` : "See all →";
+      $("#cert-link").textContent = list.length ? `See all ${list.length}` : "See all";
       drawCerts($("#latest-certs"), list.slice(0, 3));
     });
 
-    typeTerminal();
+    // Start the terminal only when it scrolls into view
+    const termIo = new IntersectionObserver((entries) => {
+      if (!entries.some((en) => en.isIntersecting)) return;
+      termIo.disconnect();
+      typeTerminal();
+    }, { rootMargin: "100px" });
+    termIo.observe($("#terminal"));
   };
+
+  /* ---------- Layered "stack" diagram on the home page ---------- */
+  function drawStack() {
+    const layers = R.stack || [];
+    const box = $("#stack-layers"), out = $("#stack-projects");
+    if (!box || !layers.length) { $("#stack")?.remove(); return; }
+    const using = layers.map((l) => {
+      const set = new Set();
+      l.tech.forEach((t) => projectsUsing(t).forEach((p) => set.add(p)));
+      return PROJECTS.filter((p) => set.has(p));
+    });
+    box.innerHTML = layers.map((l, i) => `
+      <button class="layer" type="button" role="listitem" data-i="${i}" style="--i:${i}" aria-pressed="false">
+        <span class="layer-name">${esc(l.layer)}</span>
+        <span class="layer-tech">${esc(l.tech.join(", "))}</span>
+        <span class="layer-count">${using[i].length} project${using[i].length === 1 ? "" : "s"}</span>
+      </button>`).join("");
+    const show = (i) => {
+      box.querySelectorAll(".layer").forEach((b) => {
+        const on = Number(b.dataset.i) === i;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on);
+      });
+      box.classList.toggle("has-on", i >= 0);
+      if (i < 0) { out.innerHTML = ""; return; }
+      out.innerHTML = `<span class="sp-label">${esc(layers[i].layer)} in:</span> ` +
+        using[i].map((p) => `<a href="${projectUrl(p)}">${esc(p.name)}</a>`).join(", ");
+    };
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest(".layer");
+      if (b) show(b.classList.contains("on") ? -1 : Number(b.dataset.i));
+    });
+    show(0);
+  }
 
   pages.about = function () {
     $("#about-summary").innerHTML = (R.about || [R.summary || ""]).map((t) => `<p class="lead">${esc(t)}</p>`).join("");
@@ -296,12 +329,12 @@
       </div>`).join("");
     $("#timeline").innerHTML = (R.experience || []).map((j) => `
       <div class="job reveal">
-        <h3>${esc(j.role)} <span class="accent">· ${esc(j.company)}</span></h3>
+        <h3>${esc(j.role)}</h3><div class="job-org">${esc(j.company)}</div>
         <div class="meta">${esc(j.period)}</div>
         <ul>${(j.points || []).map((p) => `<li>${esc(p)}</li>`).join("")}</ul>
       </div>`).join("");
     $("#education").innerHTML = (R.education || []).map((e) => `
-      <div class="edu reveal"><strong>${esc(e.degree)}</strong><span class="muted">${esc(e.school)} · ${esc(e.period)}</span></div>`).join("");
+      <div class="edu reveal"><strong>${esc(e.degree)}</strong><span class="muted">${esc(e.school)}, ${esc(e.period)}</span></div>`).join("");
     $("#about-actions").innerHTML = `<a class="btn primary" href="projects.html">See my projects</a>${resumeButton()}`;
   };
 
@@ -352,7 +385,7 @@
     const i = PROJECTS.findIndex((p) => p.id === id);
     const p = PROJECTS[i];
     if (!p) {
-      $("#project").innerHTML = `<h1>Project not found</h1><p><a href="projects.html">← Back to all projects</a></p>`;
+      $("#project").innerHTML = `<h1>Project not found</h1><p><a href="projects.html">Back to all projects</a></p>`;
       return;
     }
     document.title = `${p.name} | ${R.name || "Portfolio"}`;
@@ -360,7 +393,7 @@
     const links = (p.links || []).map((l, n) =>
       `<a class="btn${n === 0 ? " primary" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("");
     $("#project").innerHTML = `
-      <a class="back" href="projects.html">← All projects</a>
+      <a class="back" href="projects.html">All projects</a>
       <div class="project-head">
         <span class="type">${esc(p.type || "")}</span>
         <h1>${esc(p.name)}</h1>
@@ -381,7 +414,7 @@
           ${!links ? `<div><dt>Code</dt><dd class="muted">Private or class repo. Ask me for a walkthrough.</dd></div>` : ""}
         </aside>
       </div>
-      <a class="next-project" href="${projectUrl(next)}"><span class="muted">Next project</span><strong>${esc(next.name)} →</strong></a>`;
+      <a class="next-project" href="${projectUrl(next)}"><span class="muted">Next project</span><strong>${esc(next.name)}</strong></a>`;
   };
 
   pages.certificates = function () {
@@ -619,23 +652,6 @@
     });
   }
 
-  /* ---------- Name "decoding" effect ---------- */
-  function decodeText(el, text) {
-    if (!el) return;
-    el.setAttribute("aria-label", text);
-    if (reduceMotion || !text) { el.textContent = text; return; }
-    const glyphs = "01<>/{}[]#$%&*+=";
-    const start = performance.now(), dur = 900;
-    const tick = (now) => {
-      const done = Math.min(1, (now - start) / dur);
-      const fixed = Math.floor(done * text.length);
-      el.textContent = text.split("").map((ch, i) =>
-        i < fixed || ch === " " ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]).join("");
-      if (done < 1) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
-
   /* ---------- Search palette (Ctrl K or /) ---------- */
   function setupPalette() {
     const el = document.createElement("div");
@@ -749,26 +765,7 @@
     update();
   }
 
-  /* ---------- Card glow that follows the mouse, light tilt on project cards ---------- */
-  function setupSpotlight() {
-    if (reduceMotion || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    document.addEventListener("pointermove", (e) => {
-      const card = e.target.closest?.(".card, .cert, .skill-group");
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      card.style.setProperty("--mx", `${x}px`);
-      card.style.setProperty("--my", `${y}px`);
-      if (card.classList.contains("project-card")) {
-        const rx = (y / r.height - 0.5) * -5, ry = (x / r.width - 0.5) * 5;
-        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
-      }
-    });
-    document.addEventListener("pointerout", (e) => {
-      const card = e.target.closest?.(".project-card");
-      if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
-    });
-  }
+
 
   /* ---------- Reveal on scroll ---------- */
   const io = new IntersectionObserver((entries) => {
@@ -783,54 +780,10 @@
   }
   window.__observeReveal = observeReveal;
 
-  /* ---------- Matrix rain background (reacts to the mouse; pauses in hidden tabs) ---------- */
-  function matrix() {
-    const canvas = $("#matrix");
-    if (!canvas || reduceMotion) return;
-    const ctx = canvas.getContext("2d", { alpha: false });
-    const chars = "01アイウエオカキクケコ<>/{}[]$#";
-    const size = 16;
-    let drops, speed, cols;
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      cols = Math.floor(canvas.width / size);
-      drops = Array.from({ length: cols }, () => Math.random() * -50);
-      speed = Array.from({ length: cols }, () => 0.6 + Math.random() * 0.6);
-      ctx.fillStyle = "#0b0f14";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    };
-    resize();
-    window.addEventListener("resize", resize);
-    ctx.font = `${size}px monospace`;
-    let last = 0;
-    const frame = (t) => {
-      requestAnimationFrame(frame);
-      if (t - last < 45) return;            // about 22 frames a second is plenty for rain
-      last = t;
-      const m = window.FX && window.FX.mouse;
-      const mx = m && m.active ? m.x : -9999, my = m && m.active ? m.y : -9999;
-      ctx.fillStyle = "rgba(11, 15, 20, 0.12)";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.font = `${size}px monospace`;
-      for (let i = 0; i < cols; i++) {
-        const x = i * size, y = drops[i] * size;
-        const dx = x - mx, dy = y - my;
-        const near = dx * dx + dy * dy < 140 * 140;
-        ctx.fillStyle = near ? "#4cc9f0" : "#39d98a";
-        ctx.fillText(chars[(Math.random() * chars.length) | 0], x, y);
-        drops[i] = y > canvas.height && Math.random() > 0.975 ? 0 : drops[i] + speed[i] * (near ? 2.2 : 1);
-      }
-    };
-    requestAnimationFrame(frame);
-  }
-
   (pages[page] || (() => {}))();
   setupModal();
   setupPalette();
   setupScroll();
-  setupSpotlight();
   checkResume();
   observeReveal();
-  matrix();
 })();

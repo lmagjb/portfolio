@@ -6,58 +6,64 @@
   <title>John Benedict R. De Chavez | Web & Mobile Developer</title>
   <meta name="description" content="Portfolio of John Benedict R. De Chavez, IT student and web & mobile developer.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body data-page="home">
-  <canvas id="matrix" aria-hidden="true"></canvas>
   <div id="site-header"></div>
   <main>
     <section class="hero">
       <div class="hero-text">
         <img class="avatar" id="avatar" alt="" hidden>
-        <p class="kicker">Hi, I'm</p>
         <h1 id="hero-name"></h1>
         <p class="title" id="hero-title"></p>
         <p class="pitch" id="hero-pitch"></p>
         <div class="hero-actions" id="hero-actions"></div>
       </div>
-      <div class="terminal-col">
-      <div class="terminal" aria-label="Interactive terminal">
-        <div class="terminal-bar">
-          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-          <span class="terminal-title mono" id="term-title">bash</span>
-        </div>
-        <pre class="terminal-body mono" id="terminal"></pre>
-      </div>
-      </div>
-    </section>
-
-    <section class="section tech-strip">
-      <h2 class="small-title">What I work with</h2>
-      <div id="core-tech"></div>
+      <figure class="stack" id="stack" aria-labelledby="stack-caption">
+        <figcaption id="stack-caption">What I build, layer by layer. Pick a layer to see the projects that use it.</figcaption>
+        <div class="stack-layers" id="stack-layers" role="list"></div>
+        <div class="stack-projects" id="stack-projects" aria-live="polite"></div>
+      </figure>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">Featured projects</h2>
-        <a href="projects.html">All projects →</a>
+        <h2 class="section-title">Selected work</h2>
+        <a href="projects.html">All projects</a>
       </div>
-      <div class="cards" id="featured-projects"></div>
+      <div class="work-list" id="featured-projects"></div>
     </section>
 
     <section class="section">
       <div class="section-head">
         <h2 class="section-title">Latest certificates</h2>
-        <a href="certificates.html" id="cert-link">See all →</a>
+        <a href="certificates.html" id="cert-link">See all</a>
       </div>
       <div class="cert-grid" id="latest-certs"></div>
     </section>
 
+    <section class="section term-section">
+      <div class="term-copy">
+        <h2 class="section-title">Ask the terminal</h2>
+        <p class="lead">Type a command like <code>projects</code>, <code>skills</code> or <code>open hakbang</code>.</p>
+      </div>
+      <div class="terminal-col">
+        <div class="terminal" aria-label="Interactive terminal">
+          <div class="terminal-bar">
+            <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+            <span class="terminal-title mono" id="term-title">bash</span>
+          </div>
+          <pre class="terminal-body mono" id="terminal"></pre>
+        </div>
+      </div>
+    </section>
+
     <section class="section cta">
-      <h2>Interested in working together?</h2>
-      <p class="lead">I'm happy to walk you through any of my projects.</p>
-      <a class="btn primary" href="contact.html">Get in touch</a>
+      <h2>Have a role or a project in mind?</h2>
+      <p class="lead">Email is the fastest way to reach me.</p>
+      <div class="cta-mail" id="cta-mail"></div>
     </section>
   </main>
   <div id="site-footer"></div>
@@ -71,6 +77,5 @@
   <script src="data/certificate-details.js"></script>
   <script src="assets/certificates-live.js"></script>
   <script src="assets/site.js"></script>
-  <script src="assets/fx.js"></script>
 </body>
 </html>
