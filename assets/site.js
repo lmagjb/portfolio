@@ -85,7 +85,14 @@
   const navPage = page === "project" ? "projects" : page;
   $("#site-header").innerHTML = `
     <header class="nav">
-      <a href="index.html" class="logo">${esc(R.name || "Portfolio")}</a>
+      <a href="index.html" class="logo" aria-label="${esc(R.name || "Portfolio")}, home">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect class="lm3" x="9" y="19" width="20" height="9" rx="2.5"/>
+          <rect class="lm2" x="6" y="11.5" width="20" height="9" rx="2.5"/>
+          <rect class="lm1" x="3" y="4" width="20" height="9" rx="2.5"/>
+        </svg>
+        <span class="logo-text">${esc(R.name || "Portfolio")}</span>
+      </a>
       <button class="search-btn" type="button" aria-label="Search the site (Ctrl K)"><span class="search-icon" aria-hidden="true">⌕</span><span class="search-label">Search</span><kbd>Ctrl K</kbd></button>
       <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
       <nav>${NAV.map(([href, label, key]) =>
@@ -291,20 +298,52 @@
         <span class="layer-tech">${esc(l.tech.join(", "))}</span>
         <span class="layer-count">${using[i].length} project${using[i].length === 1 ? "" : "s"}</span>
       </button>`).join("");
+    // Which of the layer's tools each project uses
+    const usedTech = (l, p) => l.tech.filter((t) => projectsUsing(t).includes(p));
+    let pinned = 0, current = -1;
     const show = (i) => {
+      if (i === current) return;
+      current = i;
       box.querySelectorAll(".layer").forEach((b) => {
         const on = Number(b.dataset.i) === i;
         b.classList.toggle("on", on);
         b.setAttribute("aria-pressed", on);
       });
-      box.classList.toggle("has-on", i >= 0);
       if (i < 0) { out.innerHTML = ""; return; }
-      out.innerHTML = `<span class="sp-label">${esc(layers[i].layer)} in:</span> ` +
-        using[i].map((p) => `<a href="${projectUrl(p)}">${esc(p.name)}</a>`).join(", ");
+      const l = layers[i];
+      out.innerHTML = `
+        <p class="sp-head">${esc(l.layer)} in ${using[i].length} project${using[i].length === 1 ? "" : "s"}</p>
+        <div class="sp-list">${using[i].map((p, j) => `
+          <a class="sp-card" href="${projectUrl(p)}" style="--j:${j}">
+            <span class="sp-name">${esc(p.name)}</span>
+            <span class="sp-used">${esc(usedTech(l, p).join(", "))}</span>
+          </a>`).join("")}</div>`;
     };
     box.addEventListener("click", (e) => {
       const b = e.target.closest(".layer");
-      if (b) show(b.classList.contains("on") ? -1 : Number(b.dataset.i));
+      if (!b) return;
+      pinned = Number(b.dataset.i);
+      current = -1;
+      show(pinned);
+    });
+    // Hovering previews a layer on desktop; leaving goes back to the one you clicked
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      box.addEventListener("pointerover", (e) => {
+        const b = e.target.closest(".layer");
+        if (b) show(Number(b.dataset.i));
+      });
+      $("#stack").addEventListener("pointerleave", () => show(pinned));
+    }
+    // Up and Down arrows move between layers
+    box.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const b = e.target.closest(".layer");
+      if (!b) return;
+      e.preventDefault();
+      const n = (Number(b.dataset.i) + (e.key === "ArrowDown" ? 1 : -1) + layers.length) % layers.length;
+      pinned = n;
+      show(n);
+      box.querySelectorAll(".layer")[n].focus();
     });
     show(0);
   }

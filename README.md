@@ -70,9 +70,15 @@ Light "paper and ink" design with one blue accent. Headings use Bricolage Grotes
 The home page opens with a layered diagram of what you build (mobile, web, APIs, databases). Edit its layers in `stack` in `data/resume.js`; the projects for each layer come from the project `tags`.
 The only page-load animation is the diagram settling into place. The background rain, cursor effects and boot screen from v13 were removed to make the site fast again.
 
-## Live background (v17)
-Three soft color fields (blue, sky and a little yellow) drift slowly behind the page, and one blue glow follows the mouse on desktop. It's pure CSS ("Live background" in `assets/style.css`); `assets/bg.js` only moves the mouse glow. Only `transform` is animated, so the graphics card moves layers that were painted once and the page never redraws. With "reduce motion" on, the fields move at half speed.
-To change colors or speed, edit `.b1`, `.b2`, `.b3` and the `drift` keyframes. To remove it, delete the `bg-fx` line and the `bg.js` script line from each page.
+## Logo and layer diagram (v19)
+- Logo: three stacked layers with the top one in blue, the same idea as the home page diagram. It's drawn in the header by `assets/site.js` and used as the browser tab icon from `assets/logo.svg`. The layers spread apart when you point at it.
+- Home page diagram: pointing at a layer previews its projects, clicking keeps it selected, and Up/Down arrows move between layers. Projects show as small cards with the tools from that layer they use.
+
+## Live background (v18)
+`assets/bg.js` draws moving contour lines, like a topographic map, over soft blue and yellow color. It runs on the graphics card (WebGL). Moving the mouse raises a hill in the map, and the lines bend and glow around the pointer.
+It draws at reduced resolution (about 0.9 megapixels at most), runs at about 30 frames a second, and stops when the tab is hidden. With "reduce motion" on (on Windows: Settings > Accessibility > Visual effects > Animation effects off), it moves at a third of the speed.
+If a browser has no WebGL, the CSS color fields ("Live background" in `assets/style.css`) show instead.
+To tune it, edit the numbers in the shader in `bg.js`: `h * 16.0` sets how many lines there are, and `mix(0.13, 0.30, major)` sets how strong they are.
 
 ## Folder layout
 ```
@@ -80,6 +86,7 @@ To change colors or speed, edit `.b1`, `.b2`, `.b3` and the `drift` keyframes. T
 assets/style.css               look and feel
 assets/site.js                 header, footer and the content of every page
 assets/bg.js                   the moving background
+assets/logo.svg                logo, used as the browser tab icon
 assets/certificates-live.js    reads certificates from GitHub
 assets/vendor/                 pdf.js (draws PDF previews in the browser)
 data/resume.js                 ALL your text: profile, skills, projects, research, education

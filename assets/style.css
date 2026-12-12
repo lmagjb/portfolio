@@ -48,7 +48,7 @@ body::before {
    Three large soft color fields drift behind the page and one glow follows the mouse.
    Only transform is animated, so the GPU moves pre-painted layers and nothing is redrawn. */
 .bg-fx { position: fixed; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; contain: strict; }
-.blob, .spot { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; }
+.blob { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; }
 .blob { width: 70vmax; height: 70vmax; margin: -35vmax 0 0 -35vmax; }
 .b1 { background: radial-gradient(circle, rgba(39,66,232,.30) 0%, rgba(39,66,232,.10) 40%, transparent 68%); animation: drift1 16s ease-in-out infinite alternate; }
 .b2 { background: radial-gradient(circle, rgba(64,170,255,.30) 0%, rgba(64,170,255,.10) 40%, transparent 68%); animation: drift2 20s ease-in-out infinite alternate; }
@@ -56,9 +56,10 @@ body::before {
 @keyframes drift1 { from { transform: translate3d(85vw, 5vh, 0) scale(1); } 50% { transform: translate3d(55vw, 60vh, 0) scale(1.15); } to { transform: translate3d(95vw, 95vh, 0) scale(.9); } }
 @keyframes drift2 { from { transform: translate3d(5vw, 90vh, 0) scale(1.1); } 50% { transform: translate3d(35vw, 20vh, 0) scale(.9); } to { transform: translate3d(70vw, 50vh, 0) scale(1.2); } }
 @keyframes drift3 { from { transform: translate3d(20vw, 10vh, 0); } 50% { transform: translate3d(80vw, 40vh, 0); } to { transform: translate3d(40vw, 85vh, 0); } }
-.spot { width: 520px; height: 520px; margin: -260px 0 0 -260px; background: radial-gradient(circle, rgba(39,66,232,.20) 0%, rgba(39,66,232,.06) 45%, transparent 70%); transition: opacity .4s; }
-.spot.away { opacity: 0; }
-@media (hover: none), (pointer: coarse) { .spot { display: none; } }
+/* WebGL contour background (assets/bg.js). When it runs, it covers the CSS fallback above. */
+#live-gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: none; }
+.gl-bg #live-gl { display: block; }
+.gl-bg .bg-fx, .gl-bg body::before { display: none; }
 a { color: var(--cobalt); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--cobalt); outline-offset: 2px; }
@@ -74,10 +75,18 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 32px; }
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 16px;
   padding: 14px 32px;
-  background: var(--paper);
+  /* slightly see-through: also stops a Chromium drawing bug that left a black strip
+     at the bottom of the WebGL background under a fully opaque sticky header */
+  background: rgba(238, 241, 245, .92);
   border-bottom: 1px solid var(--line);
 }
-.logo { font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+/* Logo: three stacked layers, the same idea as the home page diagram. They spread apart on hover. */
+.logo-mark { width: 32px; height: 32px; flex-shrink: 0; overflow: visible; }
+.logo-mark rect { stroke: var(--ink); stroke-width: 2; fill: var(--surface); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.logo-mark .lm1 { fill: var(--cobalt); }
+.logo:hover .lm1 { transform: translate(-2px, -2px); }
+.logo:hover .lm3 { transform: translate(2px, 2px); }
 .nav nav { order: 2; margin-left: auto; display: flex; gap: 4px; }
 .nav nav a { color: var(--slate); text-decoration: none; padding: 6px 12px; border-radius: 6px; font-weight: 500; }
 .nav nav a:hover { color: var(--ink); background: var(--surface); }
@@ -157,8 +166,25 @@ kbd { font-family: var(--mono); font-size: 11px; color: var(--slate); border: 1p
 .layer:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--ink); }
 .layer.on { background: var(--cobalt); color: #fff; }
 .layer.on .layer-tech, .layer.on .layer-count { color: var(--cobalt-soft); }
-.stack-projects { min-height: 3.2em; margin: 22px 0 0 54px; font-size: 15px; }
-.sp-label { color: var(--slate); }
+/* Projects for the selected layer: small cards in the same ink-and-shadow style as the layers */
+.stack-projects { min-height: 128px; margin: 26px 0 0 54px; }
+.sp-head { margin: 0 0 10px; font-size: var(--step--1); font-weight: 600; color: var(--slate); }
+.sp-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.sp-card {
+  display: flex; flex-direction: column; gap: 1px;
+  min-width: 120px; padding: 8px 12px 9px;
+  color: var(--ink); text-decoration: none;
+  background: var(--surface); border: 1.5px solid var(--ink); border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+  animation: chip-in .35s cubic-bezier(.2,.8,.2,1) backwards;
+  animation-delay: calc(var(--j) * 45ms);
+}
+@keyframes chip-in { from { opacity: 0; transform: translateY(8px) scale(.96); box-shadow: 0 0 0 var(--ink); } }
+.sp-name { font-family: var(--display); font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
+.sp-used { font-size: 12px; color: var(--slate); }
+.sp-card:hover, .sp-card:focus-visible { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); background: var(--cobalt); color: #fff; }
+.sp-card:hover .sp-used, .sp-card:focus-visible .sp-used { color: var(--cobalt-soft); }
 
 /* ---------- Sections ---------- */
 .section { padding: 72px 0; border-top: 1px solid var(--line); }
@@ -379,6 +405,7 @@ kbd { font-family: var(--mono); font-size: 11px; color: var(--slate); border: 1p
   .nav nav a.active { box-shadow: inset 3px 0 0 var(--cobalt); }
   .layer { --shift: calc(var(--i) * 8px); width: calc(100% - 30px); padding: 14px 16px; box-shadow: 4px 4px 0 var(--ink); }
   .stack-projects { margin-left: 0; }
+  .logo-text { font-size: 16px; }
   .cert-grid, .skills-grid { grid-template-columns: 1fr; }
   .work-row { padding: 20px 4px; }
   .section { padding: 56px 0; }
